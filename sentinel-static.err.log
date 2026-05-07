@@ -1,0 +1,7 @@
+127.0.0.1 - - [06/May/2026 10:14:49] "GET /HomePage.html HTTP/1.1" 200 -
+127.0.0.1 - - [06/May/2026 10:15:04] "GET /sentinel.css HTTP/1.1" 200 -
+127.0.0.1 - - [06/May/2026 10:15:04] "GET /Vulnerabilities_page.html HTTP/1.1" 200 -
+127.0.0.1 - - [06/May/2026 10:15:04] "GET /sentinel.js HTTP/1.1" 200 -
+127.0.0.1 - - [06/May/2026 10:15:04] "GET /PortScanner.html HTTP/1.1" 200 -
+127.0.0.1 - - [06/May/2026 11:47:15] "GET /Vulnerabilities_page.html HTTP/1.1" 200 -
+127.0.0.1 - - [06/May/2026 11:47:21] "GET /Vulnerabilities_page.html HTTP/1.1" 200 -

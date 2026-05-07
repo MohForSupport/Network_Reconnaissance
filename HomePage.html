@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SENTINEL | ASN Recon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sentinel.css">
+</head>
+<body data-page="home">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="HomePage.html" aria-label="SENTINEL home">
+        <span class="brand-mark material-symbols-outlined" aria-hidden="true">radar</span>
+        <span>
+          <span class="brand-title">SENTINEL</span>
+          <span class="brand-subtitle">Vigilant Lens</span>
+        </span>
+      </a>
+
+      <nav class="nav-list" aria-label="Primary">
+        <a class="nav-link active" href="HomePage.html">
+          <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+          <span>Network Recon</span>
+        </a>
+        <a class="nav-link" href="PortScanner.html">
+          <span class="material-symbols-outlined" aria-hidden="true">terminal</span>
+          <span>Port Scanner</span>
+        </a>
+        <button class="nav-link" type="button" data-action="shield">
+          <span class="material-symbols-outlined" aria-hidden="true">security</span>
+          <span>Findings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="button primary" type="button" data-action="new-scan">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          New Scan
+        </button>
+        <div class="session-chip">
+          <span class="status-dot"></span>
+          <span>API <span id="apiBaseLabel">http://localhost:8090</span></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="eyebrow">Network reconnaissance</span>
+          <h1 class="page-title">ASN or CIDR to IP to alert queue</h1>
+        </div>
+        <div class="topbar-actions">
+          <form id="globalSearchForm" class="global-search" role="search">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <input id="globalSearchInput" type="search" placeholder="AS32934, 192.168.1.0/24, or IP" autocomplete="off">
+          </form>
+          <button class="icon-button" type="button" data-action="notifications" data-tooltip="Open alerts" aria-label="Open alerts">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+          </button>
+          <button class="icon-button" type="button" data-action="settings" data-tooltip="API settings" aria-label="API settings">
+            <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Scan Control</h2>
+              <div id="scanScopeText" class="panel-kicker">No active target</div>
+            </div>
+            <span id="scanStatusText" class="pill neutral">Ready</span>
+          </div>
+          <div class="panel-body">
+            <form id="huntForm" class="scan-form">
+              <div class="field">
+                <label for="targetMode">Target type</label>
+                <select id="targetMode" name="targetMode">
+                  <option value="asn" selected>ASN</option>
+                  <option value="cidr">CIDR</option>
+                </select>
+              </div>
+              <div class="field">
+                <label id="targetInputLabel" for="targetInput">ASN</label>
+                <input id="targetInput" name="target" type="text" value="AS32934" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="homePortMode">Port set</label>
+                <select id="homePortMode" name="portMode">
+                  <option value="top100" selected>Top 100 common</option>
+                  <option value="custom">Custom range/list</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="homePortRange">Custom ports</label>
+                <input id="homePortRange" name="ports" type="text" value="1-1024" spellcheck="false" disabled>
+              </div>
+              <div class="field">
+                <label for="homeScanType">Profile</label>
+                <select id="homeScanType" name="scanType">
+                  <option>Standard (T3)</option>
+                  <option>Aggressive (T4)</option>
+                  <option>Stealth (T1)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="maxHosts">Host limit</label>
+                <input id="maxHosts" name="maxHosts" type="number" min="0" value="128">
+              </div>
+              <div class="field">
+                <label for="scanConcurrency">Parallel scans</label>
+                <input id="scanConcurrency" name="scanConcurrency" type="number" min="1" max="8" value="3">
+              </div>
+              <button id="startScanBtn" class="button primary" type="submit">
+                <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+                Start
+              </button>
+              <button id="stopScanBtn" class="button danger" type="button" disabled>
+                <span class="material-symbols-outlined" aria-hidden="true">stop</span>
+                Stop
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel progress-strip" aria-label="Scan progress">
+          <div class="progress-track">
+            <div id="huntProgressBar" class="progress-bar"></div>
+          </div>
+          <div class="stage-row">
+            <span class="stage" data-stage="asn"><span class="material-symbols-outlined" aria-hidden="true">travel_explore</span>Target</span>
+            <span class="stage" data-stage="cidr"><span class="material-symbols-outlined" aria-hidden="true">lan</span>CIDR</span>
+            <span class="stage" data-stage="ips"><span class="material-symbols-outlined" aria-hidden="true">dns</span>IPs</span>
+            <span class="stage" data-stage="ports"><span class="material-symbols-outlined" aria-hidden="true">settings_ethernet</span>Ports</span>
+            <span class="stage" data-stage="alerts"><span class="material-symbols-outlined" aria-hidden="true">priority_high</span>Alerts</span>
+          </div>
+        </section>
+
+        <section class="metrics-grid" aria-label="Scan metrics">
+          <div class="metric">
+            <span>CIDR ranges</span>
+            <strong id="metricCidrs">0</strong>
+            <small>From ASN lookup or CIDR input</small>
+          </div>
+          <div class="metric">
+            <span>Hosts queued</span>
+            <strong id="metricHosts">0</strong>
+            <small>From cidr2ips</small>
+          </div>
+          <div class="metric">
+            <span>Hosts scanned</span>
+            <strong id="metricScanned">0</strong>
+            <small>nmap results</small>
+          </div>
+          <div class="metric">
+            <span>Alerts</span>
+            <strong id="metricAlerts">0</strong>
+            <small>Open ports except 80 and 443</small>
+          </div>
+        </section>
+
+        <section class="content-grid home-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Discovered Assets</h2>
+                <div class="panel-kicker">Live scan status per IP</div>
+              </div>
+              <div class="topbar-actions">
+                <div class="global-search">
+                  <span class="material-symbols-outlined" aria-hidden="true">filter_list</span>
+                  <input id="assetFilter" type="search" placeholder="Filter assets">
+                </div>
+                <button id="exportScanBtn" class="icon-button" type="button" data-tooltip="Export scan JSON" aria-label="Export scan JSON">
+                  <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                </button>
+                <button id="clearScanBtn" class="icon-button" type="button" data-tooltip="Clear tables" aria-label="Clear tables">
+                  <span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span>
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>IP address</th>
+                    <th>Open ports</th>
+                    <th>Alerts</th>
+                    <th>Latency</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="assetRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="alertsPanel" class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Alert Queue</h2>
+                <div class="panel-kicker">Non-public open ports only</div>
+              </div>
+              <button class="icon-button" type="button" data-action="copy-json" data-copy="scan" data-tooltip="Copy scan JSON" aria-label="Copy scan JSON">
+                <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+              </button>
+            </div>
+            <div id="alertList" class="alert-list"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">CIDR Ranges</h2>
+              <div class="panel-kicker">Ranges returned by ASN lookup or entered directly</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>CIDR</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="cidrRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="settingsDialog" class="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="dialog">
+      <div class="panel-header">
+        <h2 id="settingsTitle" class="panel-title">API Settings</h2>
+        <button class="icon-button" type="button" data-action="close-settings" aria-label="Close settings">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="panel-body">
+        <div class="field">
+          <label for="apiBaseInput">Server URL</label>
+          <input id="apiBaseInput" type="url" value="http://localhost:8090">
+        </div>
+        <div class="dialog-actions">
+          <button class="button ghost" type="button" data-action="close-settings">Cancel</button>
+          <button class="button primary" type="button" data-action="save-settings">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+  <script src="sentinel.js"></script>
+</body>
+</html>

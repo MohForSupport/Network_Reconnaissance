@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SENTINEL | Vulnerability Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sentinel.css">
+</head>
+<body data-page="report">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="HomePage.html" aria-label="SENTINEL home">
+        <span class="brand-mark material-symbols-outlined" aria-hidden="true">radar</span>
+        <span>
+          <span class="brand-title">SENTINEL</span>
+          <span class="brand-subtitle">Vigilant Lens</span>
+        </span>
+      </a>
+
+      <nav class="nav-list" aria-label="Primary">
+        <a class="nav-link" href="HomePage.html">
+          <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+          <span>Network Recon</span>
+        </a>
+        <a class="nav-link" href="PortScanner.html">
+          <span class="material-symbols-outlined" aria-hidden="true">terminal</span>
+          <span>Port Scanner</span>
+        </a>
+        <button class="nav-link active" type="button" data-action="shield">
+          <span class="material-symbols-outlined" aria-hidden="true">security</span>
+          <span>Findings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="button primary" type="button" data-action="new-scan">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          New Scan
+        </button>
+        <div class="session-chip">
+          <span class="status-dot"></span>
+          <span>API <span id="apiBaseLabel">http://localhost:8090</span></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="eyebrow">Finding report</span>
+          <h1 class="page-title">Vulnerability Analysis</h1>
+        </div>
+        <div class="topbar-actions">
+          <form id="globalSearchForm" class="global-search" role="search">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <input id="globalSearchInput" type="search" placeholder="AS32934, CIDR, or IP" autocomplete="off">
+          </form>
+          <button id="closeReportBtn" class="icon-button" type="button" data-tooltip="Back to host" aria-label="Back to host">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          </button>
+          <button id="printReportBtn" class="icon-button" type="button" data-tooltip="Print report" aria-label="Print report">
+            <span class="material-symbols-outlined" aria-hidden="true">print</span>
+          </button>
+          <button id="exportReportBtn" class="icon-button" type="button" data-tooltip="Export report JSON" aria-label="Export report JSON">
+            <span class="material-symbols-outlined" aria-hidden="true">download</span>
+          </button>
+          <button class="icon-button" type="button" data-action="settings" data-tooltip="API settings" aria-label="API settings">
+            <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel report-hero">
+          <div class="report-hero-copy">
+            <span id="reportRisk" class="pill bad">High</span>
+            <h2 id="reportTitle">Vulnerability Analysis</h2>
+            <p id="briefSummaryText" class="report-brief">A non-public service was detected and should be reviewed.</p>
+            <div id="reportSubtitle" class="report-meta">Unknown host | tcp | unknown</div>
+          </div>
+          <div class="hero-decision">
+            <span class="eyebrow">Recommended action</span>
+            <div id="reportSeverity" class="decision-title">Review required</div>
+            <p id="nextActionText" class="decision-copy">Validate ownership, confirm exposure is approved, and restrict access if it is not required.</p>
+          </div>
+        </section>
+
+        <section class="snapshot-grid" aria-label="Finding snapshot">
+          <div class="snapshot-card">
+            <span>Host</span>
+            <strong id="snapshotHost" class="mono">Unknown</strong>
+          </div>
+          <div class="snapshot-card">
+            <span>Port</span>
+            <strong id="snapshotPort" class="mono">Unknown</strong>
+          </div>
+          <div class="snapshot-card">
+            <span>Service</span>
+            <strong id="snapshotService">unknown</strong>
+          </div>
+          <div class="snapshot-card">
+            <span>CVSS</span>
+            <strong id="snapshotCvss">N/A</strong>
+          </div>
+          <div class="snapshot-card">
+            <span>Exposure</span>
+            <strong id="snapshotExposure">Needs review</strong>
+          </div>
+          <div class="snapshot-card">
+            <span>Detected</span>
+            <strong id="snapshotDetected">Local scan</strong>
+          </div>
+        </section>
+
+        <section class="report-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Brief Summary</h2>
+                <div class="panel-kicker">Plain-language explanation for quick triage</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="summary-callout">
+                <span class="material-symbols-outlined" aria-hidden="true">summarize</span>
+                <p id="summaryText" class="finding-copy">No summary available.</p>
+              </div>
+              <ul id="summaryTakeaways" class="takeaway-list"></ul>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Evidence</h2>
+                <div class="panel-kicker">What the scanner observed</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="detail-list">
+                <div class="detail-row">
+                  <span>Host</span>
+                  <strong id="hostValue" class="mono">Unknown</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Port</span>
+                  <strong id="portValue" class="mono">Unknown</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Service</span>
+                  <strong id="serviceValue">unknown</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Protocol</span>
+                  <strong id="protocolValue">tcp</strong>
+                </div>
+                <div class="detail-row">
+                  <span>State</span>
+                  <strong id="stateValue">open</strong>
+                </div>
+                <div class="detail-row">
+                  <span>CWE</span>
+                  <strong id="cweValue">Not mapped</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Detected via</span>
+                  <strong id="detectedVia">SENTINEL port scan</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">AI Report Enrichment</h2>
+              <div id="aiReportStatus" class="panel-kicker">Generate analyst context from the current finding</div>
+            </div>
+            <div class="topbar-actions">
+              <button id="generateAiReportBtn" class="button primary" type="button">
+                <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                Generate AI Brief
+              </button>
+              <button id="copyAiReportBtn" class="icon-button" type="button" data-tooltip="Copy AI analysis" aria-label="Copy AI analysis">
+                <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+              </button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="ai-status-strip">
+              <span id="aiModeBadge" class="pill neutral">Not generated</span>
+              <span id="aiProviderHint">Start a local AI server to generate model-written analysis, or use the built-in local brief.</span>
+            </div>
+            <div id="aiReportText" class="ai-output empty">No AI analysis generated yet.</div>
+          </div>
+        </section>
+
+        <section class="report-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Impact Assessment</h2>
+                <div class="panel-kicker">Why this exposure matters</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <ul id="impactList" class="steps"></ul>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Risk Score</h2>
+                <div class="panel-kicker">Local severity mapping</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="metric">
+                <span>CVSS estimate</span>
+                <strong id="cvssValue">N/A</strong>
+                <small>Use as triage guidance</small>
+              </div>
+              <div class="progress-track" style="margin-top: 14px;">
+                <div id="cvssBar" class="progress-bar" style="width: 0%;"></div>
+              </div>
+              <ul id="referenceList" class="detail-list" style="margin-top: 16px; list-style: none; padding: 0;"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Remediation</h2>
+              <div class="panel-kicker">Actions to validate and apply in the target environment</div>
+            </div>
+            <button id="generateScriptBtn" class="button primary" type="button">
+              <span class="material-symbols-outlined" aria-hidden="true">code</span>
+              Generate Script
+            </button>
+          </div>
+          <div class="panel-body">
+            <ol id="remediationList" class="steps"></ol>
+            <div id="scriptBox" class="script-box">
+              <div class="field">
+                <label for="scriptOutput">Remediation draft</label>
+                <textarea id="scriptOutput" spellcheck="false"></textarea>
+              </div>
+              <div class="dialog-actions">
+                <button id="copyScriptBtn" class="button" type="button">
+                  <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+                  Copy Script
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="report-meta">
+          <span>Report ID: <span id="reportId">SN-LOCAL</span></span>
+          <span>Latency: <span id="reportLatency">-</span></span>
+          <button class="button ghost" type="button" data-action="copy-json" data-copy="finding">
+            <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+            Copy JSON
+          </button>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div id="settingsDialog" class="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="dialog">
+      <div class="panel-header">
+        <h2 id="settingsTitle" class="panel-title">API Settings</h2>
+        <button class="icon-button" type="button" data-action="close-settings" aria-label="Close settings">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="panel-body">
+        <div class="field">
+          <label for="apiBaseInput">Server URL</label>
+          <input id="apiBaseInput" type="url" value="http://localhost:8090">
+        </div>
+        <div class="dialog-actions">
+          <button class="button ghost" type="button" data-action="close-settings">Cancel</button>
+          <button class="button primary" type="button" data-action="save-settings">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+  <script src="sentinel.js"></script>
+</body>
+</html>

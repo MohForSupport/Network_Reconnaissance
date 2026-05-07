@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SENTINEL | Port Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sentinel.css">
+</head>
+<body data-page="ports">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="HomePage.html" aria-label="SENTINEL home">
+        <span class="brand-mark material-symbols-outlined" aria-hidden="true">radar</span>
+        <span>
+          <span class="brand-title">SENTINEL</span>
+          <span class="brand-subtitle">Vigilant Lens</span>
+        </span>
+      </a>
+
+      <nav class="nav-list" aria-label="Primary">
+        <a class="nav-link" href="HomePage.html">
+          <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+          <span>Network Recon</span>
+        </a>
+        <a class="nav-link active" href="PortScanner.html">
+          <span class="material-symbols-outlined" aria-hidden="true">terminal</span>
+          <span>Port Scanner</span>
+        </a>
+        <button class="nav-link" type="button" data-action="shield">
+          <span class="material-symbols-outlined" aria-hidden="true">security</span>
+          <span>Findings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="button primary" type="button" data-action="new-scan">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          New Scan
+        </button>
+        <div class="session-chip">
+          <span class="status-dot"></span>
+          <span>API <span id="apiBaseLabel">http://localhost:8090</span></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="eyebrow">Single host analysis</span>
+          <h1 id="portPageTarget" class="page-title">No target</h1>
+        </div>
+        <div class="topbar-actions">
+          <form id="globalSearchForm" class="global-search" role="search">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <input id="globalSearchInput" type="search" placeholder="AS32934, CIDR, or IP" autocomplete="off">
+          </form>
+          <a class="icon-button" href="HomePage.html" data-tooltip="Back to ASN recon" aria-label="Back to ASN recon">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          </a>
+          <button class="icon-button" type="button" data-action="notifications" data-tooltip="Open findings" aria-label="Open findings">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+          </button>
+          <button class="icon-button" type="button" data-action="settings" data-tooltip="API settings" aria-label="API settings">
+            <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Target Scan</h2>
+              <div class="panel-kicker">Status: <span id="portPageStatus">Ready</span></div>
+            </div>
+            <div class="topbar-actions">
+              <button id="exportHostBtn" class="icon-button" type="button" data-tooltip="Export host JSON" aria-label="Export host JSON">
+                <span class="material-symbols-outlined" aria-hidden="true">download</span>
+              </button>
+              <button id="rawOutputBtn" class="icon-button" type="button" data-tooltip="Show raw output" aria-label="Show raw output">
+                <span class="material-symbols-outlined" aria-hidden="true">article</span>
+              </button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form id="singlePortForm" class="port-form">
+              <div class="field">
+                <label for="targetIp">IP address</label>
+                <input id="targetIp" type="text" value="127.0.0.1" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="targetPortMode">Port set</label>
+                <select id="targetPortMode">
+                  <option value="top100" selected>Top 100 common</option>
+                  <option value="custom">Custom range/list</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="targetPortRange">Custom ports</label>
+                <input id="targetPortRange" type="text" value="1-1024" spellcheck="false" disabled>
+              </div>
+              <div class="field">
+                <label for="targetScanType">Profile</label>
+                <select id="targetScanType">
+                  <option>Standard (T3)</option>
+                  <option>Aggressive (T4)</option>
+                  <option>Stealth (T1)</option>
+                </select>
+              </div>
+              <button id="runPortScanBtn" class="button primary" type="submit">
+                <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
+                Scan
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <section class="metrics-grid" aria-label="Host metrics">
+          <div class="metric">
+            <span>Open ports</span>
+            <strong id="portMetricOpen">0</strong>
+            <small>All open services</small>
+          </div>
+          <div class="metric">
+            <span>Alerts</span>
+            <strong id="portMetricAlerts">0</strong>
+            <small>Open ports except 80 and 443</small>
+          </div>
+          <div class="metric">
+            <span>Latency</span>
+            <strong id="portMetricLatency">-</strong>
+            <small>From scanner output</small>
+          </div>
+          <div class="metric">
+            <span>OS</span>
+            <strong id="portMetricOS">Unknown</strong>
+            <small>When reported by scanner</small>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Network Info</h2>
+              <div class="panel-kicker">MAC address: <span id="portMetricMAC">--</span></div>
+            </div>
+          </div>
+          <pre id="rawPortOutput" class="raw-output" hidden>No raw scanner output yet.</pre>
+        </section>
+
+        <section class="content-grid ports-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Port Results</h2>
+                <div class="panel-kicker">Parsed from nmap output</div>
+              </div>
+              <div class="global-search">
+                <span class="material-symbols-outlined" aria-hidden="true">filter_list</span>
+                <input id="portFilter" type="search" placeholder="Filter ports">
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Port</th>
+                    <th>Protocol</th>
+                    <th>Service</th>
+                    <th>Status</th>
+                    <th>Alert</th>
+                  </tr>
+                </thead>
+                <tbody id="portRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="findingsPanel" class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Critical Review</h2>
+                <div class="panel-kicker">Ports 80 and 443 are ignored here</div>
+              </div>
+              <button id="checkFindingsBtn" class="button danger" type="button">
+                <span class="material-symbols-outlined" aria-hidden="true">health_and_safety</span>
+                Check
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Port</th>
+                    <th>Service</th>
+                    <th>Risk</th>
+                    <th>Finding</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="findingRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="settingsDialog" class="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="dialog">
+      <div class="panel-header">
+        <h2 id="settingsTitle" class="panel-title">API Settings</h2>
+        <button class="icon-button" type="button" data-action="close-settings" aria-label="Close settings">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="panel-body">
+        <div class="field">
+          <label for="apiBaseInput">Server URL</label>
+          <input id="apiBaseInput" type="url" value="http://localhost:8090">
+        </div>
+        <div class="dialog-actions">
+          <button class="button ghost" type="button" data-action="close-settings">Cancel</button>
+          <button class="button primary" type="button" data-action="save-settings">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+  <script src="sentinel.js"></script>
+</body>
+</html>

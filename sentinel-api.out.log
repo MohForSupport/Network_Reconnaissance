@@ -1,0 +1,16 @@
+Server listening on http://localhost:8090
+ASN lookup: AS32934
+Port scan request for IP: 127.0.0.1
+Scan Type: Standard (T3)
+Port Range: 1-1024
+Port scan target: 127.0.0.1
+Port scan target: Standard (T3)
+Port scan target: 1-1024
+0xc00011e460
+Port scan request for IP: 127.0.0.1
+Scan Type: Standard (T3)
+Port Range: 1-1024
+Port scan target: 127.0.0.1
+Port scan target: Standard (T3)
+Port scan target: 1-1024
+0xc00011e7e0
